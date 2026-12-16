@@ -26,7 +26,7 @@ body {
   font-size: 15px;
   font-weight: 300;
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Barra superior de progreso de lectura */
@@ -34,9 +34,9 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 30;
+  z-index: 40;
   width: 0%;
-  height: 2px;
+  height: 3px;
   background: var(--black);
   transition: width 80ms linear;
 }
@@ -68,21 +68,20 @@ a {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 74px;
   padding: 0 var(--page-padding);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid transparent;
-  transition: border-color 300ms ease, box-shadow 300ms ease;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 300ms ease;
 }
 
 .site-header.scrolled {
-  border-bottom-color: var(--line);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
 main,
@@ -128,7 +127,6 @@ nav a {
   padding: 8px 0;
 }
 
-/* Subrayado animado de izquierda a derecha */
 nav a::after {
   position: absolute;
   bottom: 4px;
@@ -152,7 +150,7 @@ nav a:focus-visible::after {
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(36px);
   }
   to {
     opacity: 1;
@@ -163,7 +161,7 @@ nav a:focus-visible::after {
 @keyframes portraitReveal {
   from {
     opacity: 0;
-    transform: scale(1.06);
+    transform: scale(1.08);
   }
   to {
     opacity: 1;
@@ -172,18 +170,16 @@ nav a:focus-visible::after {
 }
 
 .hero {
+  position: sticky;
+  top: 74px;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
   align-items: end;
   min-height: calc(100vh - 74px);
   padding: 70px var(--page-padding) 100px;
   gap: clamp(50px, 8vw, 130px);
-}
-
-.contact-strip,
-.section,
-footer {
-  background: rgba(255, 255, 255, 0.88);
+  transition: transform 400ms ease, opacity 400ms ease;
 }
 
 .hero-copy {
@@ -240,21 +236,45 @@ h1 {
   transform: scale(1.04);
 }
 
+/* TARJETAS APILADAS QUE SUBEN SOBRE LA ANTERIOR AL HACER SCROLL */
+.contact-strip,
+.section,
+footer {
+  position: relative;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 -18px 45px rgba(0, 0, 0, 0.08);
+}
+
 .contact-strip {
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: 0 var(--page-padding);
-  padding: 34px 0 55px;
-  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 44px var(--page-padding) 55px;
+  border-top: 1px solid var(--black);
   gap: 30px;
 }
+
+/* Las secciones cortas se quedan fijas arriba mientras la siguiente sube y las cubre */
+.section-sticky {
+  position: sticky;
+  top: 74px;
+}
+
+#perfil { z-index: 3; }
+#experiencia { z-index: 4; }
+#formacion { z-index: 5; }
+#habilidades { z-index: 6; }
+#certificados { z-index: 7; }
+footer { z-index: 8; }
 
 .contact-strip > div {
   transition: transform 280ms ease;
 }
 
 .contact-strip > div:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
 }
 
 .contact-strip span {
@@ -279,25 +299,32 @@ h1 {
 .section {
   display: grid;
   grid-template-columns: minmax(180px, 0.32fr) minmax(0, 1fr);
-  margin: 0 var(--page-padding);
-  padding: clamp(80px, 10vw, 150px) 0;
+  margin: 0;
+  padding: clamp(70px, 9vw, 130px) var(--page-padding);
   border-top: 1px solid var(--line);
   gap: clamp(50px, 8vw, 130px);
 }
 
 .section-label {
+  position: sticky;
+  top: 120px;
+  align-self: start;
   display: flex;
   align-items: baseline;
   gap: 14px;
 }
 
 .section-label span {
-  color: var(--gray);
-  transition: transform 300ms ease, color 300ms ease;
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid var(--black);
+  color: var(--black);
+  transition: background 300ms ease, color 300ms ease, transform 300ms ease;
 }
 
 .section:hover .section-label span {
-  color: var(--black);
+  background: var(--black);
+  color: var(--white);
   transform: translateX(4px);
 }
 
@@ -328,21 +355,22 @@ h1 {
 .timeline-item {
   display: grid;
   grid-template-columns: minmax(130px, 0.28fr) minmax(0, 1fr);
-  padding: 18px 20px 55px;
-  margin-left: -20px;
-  border-left: 2px solid transparent;
+  padding: 22px 24px 50px;
+  margin-left: -24px;
+  border-left: 2px solid var(--line);
   gap: clamp(30px, 5vw, 80px);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease, background-color 320ms ease;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), border-color 350ms ease, background-color 350ms ease, box-shadow 350ms ease;
 }
 
 .timeline-item:hover {
-  transform: translateX(8px);
+  transform: translateX(12px);
   border-left-color: var(--black);
-  background-color: rgba(0, 0, 0, 0.015);
+  background-color: rgba(0, 0, 0, 0.025);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
 }
 
 .timeline-item:last-child {
-  padding-bottom: 18px;
+  padding-bottom: 22px;
 }
 
 .timeline-meta {
@@ -405,7 +433,7 @@ h1 {
 
 .skills-grid li:hover {
   color: var(--black);
-  transform: translateX(6px);
+  transform: translateX(8px);
 }
 
 .skills-grid dd {
@@ -473,23 +501,23 @@ h1 {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
-/* Clases para animación al hacer scroll (Scroll Reveal) */
+/* Animación de subida marcada al entrar cada tarjeta/apartado en pantalla */
 .reveal {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(70px) scale(0.985);
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 footer {
   display: flex;
   justify-content: space-between;
-  margin: 0 var(--page-padding);
-  padding: 30px 0;
+  margin: 0;
+  padding: 36px var(--page-padding);
   border-top: 1px solid var(--black);
   color: var(--gray);
 }
@@ -500,11 +528,18 @@ footer p {
 
 @media (max-width: 900px) {
   .site-header {
-    position: relative;
+    position: sticky;
   }
 
   nav {
     display: none;
+  }
+
+  .hero,
+  .section-sticky,
+  .section-label {
+    position: relative;
+    top: 0;
   }
 
   .hero {
@@ -607,6 +642,14 @@ footer p {
   .print-button,
   footer {
     display: none;
+  }
+
+  .hero,
+  .contact-strip,
+  .section,
+  .section-label {
+    position: static;
+    box-shadow: none;
   }
 
   .hero {
